@@ -375,6 +375,35 @@ body{min-height:100vh;min-height:100dvh}
 .day .stb.plus{border:0;background:var(--soft);color:var(--mute);font-size:20px;font-weight:500;line-height:1}
 .day .tag,.day .done,.day .ring,.day .ls{display:none}
 </style>
+<style>
+/* ===== weekly progress ===== */
+.wsum{margin:0 0 10px;font-size:15px}
+.pcard .pname{font-weight:600;font-size:16px;margin-bottom:6px}
+.wcmp{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:6px}
+.wcmp .k{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.wcmp b{font-size:16px;font-variant-numeric:tabular-nums}
+.wcmp .chg{white-space:nowrap}
+.pcard .vbars{height:76px;gap:4px;margin:6px 0 2px}
+.pcard .vbars i{max-width:28px;border-radius:5px 5px 0 0}
+.pcard .vbars div:not(:last-child) i{background:var(--grey);opacity:.55}
+.pcard .vbars div:last-child i{background:var(--red)}
+.pcard .vlab span{font-size:10px}
+.pcard .vlab span:last-child{color:var(--red);font-weight:600}
+.vbars.wb div{justify-content:flex-end}
+.vbars.wb em{font-style:normal;font-size:10px;font-weight:600;color:var(--mute);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.vbars.wb div:last-child em{color:var(--red)}
+.pcard .vbars.wb{height:92px}
+.wline{width:100%;height:auto;display:block;margin-top:4px;overflow:visible}
+.wl-axis{stroke:var(--line);stroke-width:1}
+.wl-line{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.wl-area{fill:var(--red);opacity:.12}
+.wl-pt{fill:var(--card);stroke:var(--red);stroke-width:2}
+.wl-cur{fill:var(--red);stroke:var(--card);stroke-width:2}
+.wl-val{font-size:10.5px;font-weight:600;fill:var(--mute);text-anchor:middle;font-family:var(--sf)}
+.wl-val.cur{fill:var(--red);font-size:12px}
+.wl-lab{font-size:10.5px;fill:var(--mute);text-anchor:middle;font-family:var(--sf)}
+.wl-lab.cur{fill:var(--red);font-weight:600}
+</style>
 <main id="v-home" class="view">
   <div class="wrap">
     <h1 class="lt">Summary</h1>
@@ -1101,6 +1130,23 @@ function spark(vals){
 }
 function bars(items){const mx=Math.max(1,...items.map(x=>x.v));
   return `<div class="vbars">${items.map(x=>`<div title="${esc(x.l)}: ${esc(x.t)}"><i style="height:${Math.max(2,x.v/mx*100).toFixed(1)}%"></i></div>`).join('')}</div><div class="vlab">${items.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>`}
+function wline(items){
+  const W=320,H=120,pl=14,pr=14,pt=22,pb=22,n=items.length,vals=items.map(x=>x.v).filter(v=>v>0);
+  if(!vals.length)return '';
+  const mx=Math.max(...vals),mn=Math.min(...vals),lo=mx===mn?mn-1:mn-(mx-mn)*0.25,hi=mx===mn?mx+1:mx+(mx-mn)*0.15;
+  const X=i=>n===1?W/2:pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+  const pts=items.map((x,i)=>x.v>0?{x:X(i),y:Y(x.v),v:x.v,i,t:x.t}:null).filter(Boolean);
+  const path=pts.map((p,k)=>(k?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  const area=pts.length>1?`<path d="${path} L${pts[pts.length-1].x.toFixed(1)} ${H-pb} L${pts[0].x.toFixed(1)} ${H-pb} Z" class="wl-area"/>`:'';
+  const last=n-1;
+  return `<svg class="wline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Best lift per week">
+    <line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" class="wl-axis"/>${area}
+    <path d="${path}" class="wl-line"/>
+    ${pts.map(p=>`<g><title>${esc(p.t)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.i===last?5:3.5}" class="${p.i===last?'wl-cur':'wl-pt'}"/><text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" class="wl-val${p.i===last?' cur':''}">${esc(p.v)}</text></g>`).join('')}
+    ${items.map((x,i)=>`<text x="${X(i).toFixed(1)}" y="${H-6}" class="wl-lab${i===last?' cur':''}">${esc(x.l)}</text>`).join('')}
+  </svg>`}
+function wbars(items){const vals=items.map(x=>x.v).filter(v=>v>0),mx=Math.max(1,...vals),lo=vals.length>1?Math.min(...vals)*0.85:0;
+  return `<div class="vbars wb">${items.map(x=>`<div title="${esc(x.t)}">${x.v>0?`<em>${esc(x.v)}</em>`:''}<i style="height:${x.v>0?Math.max(8,(x.v-lo)/Math.max(1e-9,mx-lo)*80+12).toFixed(1):0}%"></i></div>`).join('')}</div><div class="vlab">${items.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>`}
 function renderProgress(){
   const tabs=TABS();if(S.ptab>=tabs.length)S.ptab=0;
   $('ptabs').innerHTML=tabs.map((t,i)=>`<button type="button" data-pt="${i}" aria-pressed="${i===S.ptab}">${esc(t)}</button>`).join('');
@@ -1113,25 +1159,35 @@ function renderProgress(){
     body.innerHTML=`<div class="wk"><div class="pr"><div class="small mute">This week</div><div class="big">${esc(fh(by[thisWk]||0))}</div>${delta(by[thisWk]||0,by[lastWk]||0,'hrs')}<div class="small mute">vs last week</div></div><div class="pr"><div class="small mute">Runs logged</div><div class="big">${r.length}</div></div></div><h3>Hours per week</h3>${bars(weeks)}`;
     return;
   }
+  /* weekly progress: best set per calendar week (Mon–Sun), last week vs this week */
   const ents=S.entries.filter(e=>e.kind!=='run'&&e.wo===name);
-  const gym=S.entries.filter(e=>e.kind!=='run'),hT=heaviest(gym.filter(e=>monday(e.date)===thisWk)),hL=heaviest(gym.filter(e=>monday(e.date)===lastWk));
-  const top=`<div class="wk"><div class="pr"><div class="small mute">Heaviest lift this week</div><div class="big">${hT?esc(hT.w)+' kg':'–'}</div>${hT?`<div class="small">${esc(hT.ex)} × ${esc(hT.r)}</div>`:''}${hT&&hL?delta(hT.w,hL.w,'kg')+' <span class="small mute">vs last week ('+esc(hL.w)+' kg)</span>':hT?'<span class="small mute">Nothing logged last week</span>':''}</div>`;
   if(!ents.length){body.innerHTML=`<p class="mute pempty">No ${esc(name)} yet.</p>`;return}
-  const ses={};for(const e of ents){const s=ses[e.wid||e.id]=ses[e.wid||e.id]||{date:e.date,ts:e.ts,list:[]};s.list.push(e);s.ts=Math.min(s.ts,e.ts)}
-  const sl=Object.values(ses).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
-  const lastS=sl[sl.length-1],prevS=sl[sl.length-2];
-  const hLast=heaviest(lastS.list),hPrev=prevS?heaviest(prevS.list):null;
+  const wkAgo=n=>{const [y,m,d]=thisWk.split('-').map(Number);const t=new Date(y,m-1,d-7*n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+  const firstWk=ents.map(e=>monday(e.date)).sort()[0];let span=0;while(wkAgo(span)>firstWk&&span<520)span++;
+  const total=span+1,NW=Math.min(8,Math.max(2,total)),wks=Array.from({length:NW},(_,i)=>wkAgo(NW-1-i));
+  const wno=i=>total-(NW-1-i);
+  const wlab=(k,i)=>wno(i)>0?`W${wno(i)}`:'';
+  const better=(x,y)=>!y||x.v>y.v||(x.v===y.v&&x.r>y.r);
+  const fmt=m=>m?(m.u==='kg'?`${m.v} kg × ${m.r}`:`${m.v} reps`):'–';
   const groups={};for(const e of ents){const k=key(e.ex);(groups[k]=groups[k]||{name:e.ex,ei:Number.isInteger(e.ei)?e.ei:99,list:[]}).list.push(e)}
-  const cards=Object.values(groups).sort((a,b)=>a.ei-b.ei||a.name.localeCompare(b.name)).map(g=>{
-    const l=g.list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),ms=l.map(metric),cur=ms[ms.length-1],prv=ms.length>1?ms[ms.length-2]:null;
-    const lastE=l[l.length-1];
-    const best=cur.u==='kg'?Math.max(...ms.filter(m=>m.u==='kg').map(m=>m.v)):null;
-    return `<div class="pcard"><div style="font-weight:600">${esc(g.name)}</div>
-      <div class="big">${esc(cur.v)} <span class="small mute">${cur.u==='kg'?'kg × '+esc(cur.r):'reps'}</span></div>
-      ${delta(cur.v,prv&&prv.u===cur.u?prv.v:null,cur.u)}${l.length>1?` <span class="small mute">vs ${short(l[l.length-2].date)}</span>`:''}
-      ${spark(ms.filter(m=>m.u===cur.u).map(m=>m.v).slice(-12))}
-      ${best!=null?`<div class="small mute">Best ever ${esc(best)} kg</div>`:''}</div>`}).join('');
-  body.innerHTML=`<div class="pgrid">${cards}</div>`;
+  let up=0,dn=0,same=0;
+  const cards=Object.values(groups).sort((x,y)=>x.ei-y.ei||x.name.localeCompare(y.name)).map(g=>{
+    const by={};for(const e of g.list){const m=metric(e),k=monday(e.date);m.r=m.r??m.v;if(better(m,by[k]))by[k]=m}
+    const cur=by[thisWk],prv=by[lastWk];
+    let chg='<span class="chg flat">–</span>';
+    if(cur&&prv&&cur.u===prv.u){const d=n(cur.v-prv.v),r=cur.r-prv.r,u=cur.u==='kg'?' kg':' reps';
+      if(d>0){up++;chg=`<span class="chg up">▲ +${esc(d)}${u}</span>`}else if(d<0){dn++;chg=`<span class="chg down">▼ ${esc(d)}${u}</span>`}
+      else if(cur.u==='kg'&&r>0){up++;chg=`<span class="chg up">▲ +${r} rep${r>1?'s':''}</span>`}else if(cur.u==='kg'&&r<0){dn++;chg=`<span class="chg down">▼ ${r} rep${r<-1?'s':''}</span>`}
+      else{same++;chg='<span class="chg flat">= same</span>'}}
+    else if(cur&&!prv)chg='<span class="chg new">New this week</span>';
+    else if(!cur&&prv)chg='<span class="chg flat">Not done yet</span>';
+    const unit=(cur||prv||Object.values(by).pop()).u;
+    const series=wks.map((k,i)=>{const m=by[k];return {l:wlab(k,i),v:m&&m.u===unit?m.v:0,t:m?`${short(k)}: ${fmt(m)}`:`${short(k)}: –`}});
+    return `<div class="pcard"><div class="pname">${esc(g.name)}</div>
+      <div class="wcmp"><div><span class="k">Last week${total>1?` · W${total-1}`:''}</span><b>${esc(fmt(prv))}</b></div><div><span class="k">This week · W${total}</span><b>${esc(fmt(cur))}</b></div>${chg}</div>
+      ${wline(series)}</div>`}).join('');
+  const sum=up+dn+same?`<p class="wsum"><b class="up">${up} up</b> · <b class="down">${dn} down</b> · ${same} same <span class="mute">vs last week</span></p>`:`<p class="wsum mute">Log ${esc(name)} this week and last week to compare.</p>`;
+  body.innerHTML=sum+`<div class="pgrid">${cards}</div>`;
 }
 $('ptabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-pt]');if(!b)return;S.ptab=+b.dataset.pt;renderProgress()});
 $('date').value=today();fillSets($('sets'));init();
