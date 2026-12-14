@@ -336,6 +336,45 @@ footer{display:none}
 .set{margin:0}
 .wohead h2{font-size:30px}
 </style>
+<style>
+/* ===== responsive: tab bar always at the bottom of the screen, sizes follow the phone ===== */
+html{min-height:100%;min-height:calc(100% + env(safe-area-inset-top));background:var(--bg)}
+body{min-height:100vh;min-height:100dvh}
+.view{min-height:calc(100dvh - 76px - env(safe-area-inset-bottom))}
+.tabbar{top:auto;bottom:0}
+.lt{font-size:clamp(28px,8.6vw,34px)}
+.st .big{font-size:clamp(24px,7.6vw,32px)}
+.day .nm{font-size:clamp(17px,5.4vw,22px)}
+.wohead h2{font-size:clamp(24px,7.6vw,30px)}
+@media(max-width:350px){.wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.days{grid-template-columns:minmax(0,1fr)}.stats3{gap:8px}.st{padding:10px 12px}.set{grid-template-columns:18px minmax(0,1fr) 10px minmax(0,1fr) 34px;gap:6px}.lrow{grid-template-columns:minmax(0,1fr) auto 62px;gap:6px;font-size:14px}}
+@media(min-width:600px){.stats3{grid-template-columns:repeat(4,minmax(0,1fr))}.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){.tabbar{padding-top:2px}.tabbar button{min-height:40px;flex-direction:row;gap:6px;font-size:13px}.tabbar button svg{width:22px;height:22px}.lt{padding-top:calc(6px + env(safe-area-inset-top))}body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}.view{min-height:0}.finish{bottom:calc(48px + env(safe-area-inset-bottom))}#toast{bottom:calc(52px + env(safe-area-inset-bottom))}}
+</style>
+<style>
+/* ===== workout cards: status colours (green done, blue in progress, grey not started) ===== */
+:root{--blue:light-dark(#007aff,#0a84ff);--grey:light-dark(#8e8e93,#636366)}
+.days{gap:12px}
+.day{min-height:118px;padding:52px 14px 14px;border:1.5px solid transparent;border-radius:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;transition:transform .12s ease}
+.day:active{transform:scale(.97)}
+.day .nm{font-size:clamp(18px,5.6vw,22px)}
+.day .when{position:static;font-size:13px;font-weight:500;color:var(--mute)}
+.day .stb{position:absolute;top:12px;left:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.day .stb svg{width:16px;height:16px}
+.day .stl{position:absolute;top:16px;right:14px;font-size:12px;font-weight:600;letter-spacing:.01em}
+.day.st-todo{background:var(--card)}
+.day.st-todo .stb{border:2px solid var(--grey)}
+.day.st-todo .stl{color:var(--mute)}
+.day.st-todo .nm{color:var(--ink)}
+.day.st-done{background:light-dark(#e9f9ee,#0e2a18);border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.day.st-done .stb{background:var(--good);color:#fff}
+.day.st-done .stl,.day.st-done .when{color:var(--good)}
+.day.st-prog{background:light-dark(#e8f1ff,#0c2242);border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
+.day.st-prog .stb{background:var(--blue);color:#fff}
+.day.st-prog .stl,.day.st-prog .when{color:var(--blue)}
+.day.xtra.st-todo{background:none;border:1.5px dashed var(--line)}
+.day .stb.plus{border:0;background:var(--soft);color:var(--mute);font-size:20px;font-weight:500;line-height:1}
+.day .tag,.day .done,.day .ring,.day .ls{display:none}
+</style>
 <main id="v-home" class="view">
   <div class="wrap">
     <h1 class="lt">Summary</h1>
@@ -527,7 +566,7 @@ const saveAct=saveDraft;
 function status(){
   const g=new Set(S.entries.filter(e=>e.kind!=='run').map(e=>e.wid||e.id)).size,r=S.entries.filter(e=>e.kind==='run').length;
   if(cloud()){const q=window.FB.pending?FB.pending():0;$('status').textContent=(q?`${pl(q,'change')} waiting to sync`:S.sync==='ok'?'Synced to Google Sheet':S.sync==='error'?'Sheet not reachable right now':'Saved on this phone')+` · ${pl(g,'gym session')}, ${pl(r,'run')}`;return}
-  $('status').textContent=S.entries.length?'':'Connect your Google Sheet in Settings to start.';
+  $('status').textContent='';
 }
 function updBanner(){renderX();const show=!cloud()&&S.entries.length>0;$('banner').hidden=!show;if(show)$('bannerMsg').textContent='Saved on this phone only. Connect your Sheet in Settings.';document.querySelector('.tabbar [data-t=set]').classList.toggle('dot',!cloud())}
 function fbErr(e){S.sync='error';status();renderAcct();if(e&&e.code==='bad-key')toast('The Sheet refused the secret key: check it matches Code.gs')}
@@ -591,8 +630,8 @@ function sessTitle(x){return `${x.name}${x.wk&&!x.run?` · Week ${x.wk}`:''} · 
 function pushSession(){autoCmp()}
 function renderLast(){
   const x=S.cmp.a,box=$('lastbox');
-  if(!x){box.innerHTML=cloud()?`<div class="row"><div><h3>No sessions in your Sheet yet</h3><div style="color:#b9bec4;margin-top:4px">Pick a workout below to start. Your last session's heaviest lifts will show here.</div></div></div>`
-    :`<div class="row"><div><h3>Start here: connect your Google Sheet</h3><div style="color:#b9bec4;margin-top:4px">Your sessions are saved to the Sheet and your last session's heaviest lifts show here. You can also start training now: sessions stay on this phone until you connect.</div></div><button type="button" class="bigimp" data-connect>Connect Google Sheet</button></div>`;return}
+  if(!x){box.innerHTML=cloud()?`<div class="row"><div><h3>No sessions yet</h3><div style="color:#b9bec4;margin-top:4px">Open the Workout tab to log your first one.</div></div></div>`
+    :`<div class="row"><div><h3>No sessions yet</h3><div style="color:#b9bec4;margin-top:4px">Connect your Google Sheet to save your workouts.</div></div><button type="button" class="bigimp" data-connect>Connect Google Sheet</button></div>`;return}
   const prevBest=e=>{const p=S.entries.filter(y=>y.kind!=='run'&&key(y.ex)===key(e.ex)&&y.id!==e.id&&(y.date<e.date||(y.date===e.date&&(y.ts||0)<(e.ts||0)))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0)).pop();return p?bestOf(p):null};
   const chg=(b,p)=>{if(!p)return '<span class="chg new">New</span>';const d=n(b.w-p.w);if(d>0)return `<span class="chg up">+${esc(d)} kg</span>`;if(d<0)return `<span class="chg down">${esc(d)} kg</span>`;const r=b.r-p.r;return r>0?`<span class="chg up">+${r} rep${r>1?'s':''}</span>`:r<0?`<span class="chg down">${r} rep${r<-1?'s':''}</span>`:'<span class="chg flat">same</span>'};
   const rows=x.run?x.list.map(e=>`<div class="lrow"><span class="nm">Time</span><b>${esc(fh(e.hrs))}</b>${e.km?`<span class="chg flat">${esc(e.km)} km</span>`:''}</div>`).join('')
@@ -682,12 +721,12 @@ function renderDays(){
   const last=PLAN.map((d,i)=>{const e=S.entries.filter(x=>x.wo===d.name).sort((a,b)=>a.date<b.date?1:-1)[0];return e?e.date:null});
   const recent=new Set(S.entries.filter(e=>e.wid&&e.wk===wk).map(e=>e.wo));
   let sug=PLAN.findIndex((d,i)=>!recent.has(d.name));
-  $('days').innerHTML=PLAN.map((d,i)=>`<button type="button" class="day${S.act&&S.act.wo===i?' on':''}" data-wo="${i}">
-    <svg class="ring" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="14"/><circle cx="60" cy="60" r="14" fill="#fff"/></svg>
-    ${S.act&&S.act.wo===i?'<span class="tag">In progress</span>':recent.has(d.name)?'<span class="done">✓ Done</span>':i===sug?'<span class="tag">Up next?</span>':''}
+  const stOf=i=>S.act&&S.act.wo===i&&Object.keys(S.act.saved||{}).length?'prog':recent.has(PLAN[i].name)?'done':'todo';
+  $('days').innerHTML=PLAN.map((d,i)=>{const st=stOf(i);return `<button type="button" class="day st-${st}" data-wo="${i}" aria-label="${esc(d.name)}: ${STL[st]}">
+    ${stBadge(st)}
     <div class="nm">${esc(d.name)}</div>
     <div class="ls">${d.ex.slice(0,4).map(e=>esc(e.n.replace(/ \(.*\)/,''))).join(' · ')}${d.ex.length>4?` +${d.ex.length-4}`:''}</div>
-    <div class="when">${last[i]?'Last: '+ago(last[i]):'Not done yet'}</div></button>`).join('')+runCard()+xCard();
+    <div class="when">${st==='prog'?'Tap to continue':last[i]?'Last: '+ago(last[i]):'Not done yet'}</div></button>`}).join('')+runCard()+xCard();
 }
 $('days').addEventListener('click',ev=>{
   if(ev.target.closest('[data-x]')){S.view='x';layout();scrollTo(0,0);return}
@@ -829,13 +868,16 @@ const runs=()=>S.entries.filter(e=>e.kind==='run').sort((a,b)=>a.date<b.date?1:a
 const fh=h=>`${(Math.round(h*100)/100).toString()} hrs`;
 function parseHrs(v){v=String(v).trim();const m=/^(\d+):(\d{1,2})$/.exec(v);if(m)return +m[1]+ +m[2]/60;const x=parseFloat(v);return isNaN(x)?NaN:x}
 function monday(ds){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
+const STI={"done": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 12.5l4 4 8-9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "prog": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"12\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"12\" r=\"2.2\" fill=\"currentColor\"/></svg>", "todo": ""};
+const STL={done:'Done',prog:'In progress',todo:'Not started'};
+const stBadge=st=>`<span class="stb">${STI[st]}</span><span class="stl">${STL[st]}</span>`;
 function runCard(){
   const r=runs(),wk=monday(today()),h=r.filter(e=>monday(e.date)===wk).reduce((a,e)=>a+e.hrs,0);
-  return `<button type="button" class="day${S.runOpen?' on':''}" data-run="1">
-    <svg class="ring" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path d="M10 100 L45 60 L70 80 L110 25" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  const st=h>0?'done':'todo';
+  return `<button type="button" class="day st-${st}" data-run="1" aria-label="Running: ${STL[st]}">
+    ${stBadge(st)}
     <div class="nm">Running</div>
-    <div class="ls">This week: <b style="color:#fff">${esc(fh(h))}</b></div>
-    <div class="when">${r.length?'Last: '+ago(r[0].date):'Not done yet'}</div></button>`;
+    <div class="when">${h>0?esc(fh(h))+' this week':r.length?'Last: '+ago(r[0].date):'Not done yet'}</div></button>`;
 }
 function renderRun(){
   $('running').hidden=!S.runOpen;if(!S.runOpen)return;
@@ -889,7 +931,9 @@ function goBack(){S.view=null;S.runOpen=false;renderRun();renderDays();layout();
 $('woBack').onclick=goBack;
 function xCard(){
   const n=S.xact?S.entries.filter(e=>e.wid===S.xact.wid).length:0;
-  return `<button type="button" class="day" data-x="1">${S.xact?'<span class="tag">In progress</span>':''}
+  const st=S.xact?'prog':'todo';
+  return `<button type="button" class="day st-${st} xtra" data-x="1" aria-label="Extra Workout: ${STL[st]}">
+    ${S.xact?stBadge(st):'<span class="stb plus">+</span>'}
     <div class="nm">Extra Workout</div><div class="ls">Anything outside the plan</div>
     <div class="when">${S.xact?n+' added':'Quick log'}</div></button>`;
 }
