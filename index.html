@@ -82,42 +82,6 @@ header h1 span{color:#ff5a3d}
 .day .done{position:absolute;right:10px;top:10px;color:#4fc28a;font-size:13px}
 .ring{position:absolute;right:-26px;bottom:-26px;opacity:.12}
 </style>
-<header><div class="wrap">
-  <div class="top"><div><h1>Lift <span>log</span></h1><div style="color:#b9bec4">Pick any workout, any day. Log it, beat it next time.</div></div><div style="display:grid;gap:8px;justify-items:end"><div class="hb"><button type="button" id="install" hidden>Install app</button><button type="button" id="acct" class="hbtn" hidden>Connect Google Sheet</button></div><div id="status"></div></div></div>
-  <div class="weekbar">
-    <label for="week" class="small" style="color:#b9bec4">Program week</label>
-    <select id="week"></select>
-    <span id="weekNote"></span>
-  </div>
-  <div class="lastbox" id="lastbox"></div>
-  <div class="days" id="days"></div>
-</div></header>
-<section id="account" class="wrap" hidden style="padding-top:18px">
-  <div class="card" style="max-width:560px">
-    <div id="acOut">
-      <h2>Connect your Google Sheet</h2>
-      <p class="small mute" style="margin:0 0 12px">Every set and run is written to a spreadsheet in your Google account. The app keeps a copy on this phone, so it works offline and catches up when you're back online. Setup steps are in the README.</p>
-      <form id="acForm" autocomplete="off">
-        <label for="acUrl">Web app URL</label><input id="acUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" required>
-        <label for="acKey" style="margin-top:10px">Secret key</label><input id="acKey" type="password" placeholder="The SECRET from Code.gs" required>
-        <div class="btns" style="margin-top:12px"><button type="submit" class="go" id="acIn">Test &amp; connect</button></div>
-      </form>
-    </div>
-    <div id="acIn2" hidden>
-      <h2>Google Sheet</h2>
-      <p style="margin:0 0 4px;overflow-wrap:anywhere">Connected to <b id="acWho"></b></p>
-      <p class="small mute" id="acStat" style="margin:0 0 12px"></p>
-      <div class="btns"><button type="button" id="acSync">Sync now</button><button type="button" id="acOutBtn">Disconnect</button></div>
-      <h3 style="margin:22px 0 6px">Clear old data</h3>
-      <p class="small mute" style="margin:0 0 8px">Deletes every gym set and run dated before the day you pick, from the app and from the Sheet. This can't be undone. To keep a copy first, open the Sheet and use File → Make a copy.</p>
-      <div class="row2"><div><label for="acCut">Delete everything before</label><input id="acCut" type="date"></div><div style="align-self:end"><button type="button" id="acDel" style="width:100%">Delete</button></div></div>
-      <p class="small" id="acDelMsg" style="margin:8px 0 0"></p>
-    </div>
-    <div class="btns" style="margin-top:14px"><button type="button" id="acClose">Close</button></div>
-  </div>
-</section>
-<div id="banner" hidden><div class="wrap"><span id="bannerMsg"></span><button type="button" id="bannerBtn">Connect Google Sheet</button></div></div>
-
 <style>
 #workout{padding-top:20px}
 .wohead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:14px}
@@ -138,15 +102,6 @@ header h1 span{color:#ff5a3d}
 .rmAlt{margin-top:8px;min-height:36px;padding:4px 10px;font-size:14px;border:0;background:none;color:var(--red);text-decoration:underline}
 .finish{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
 </style>
-<section id="workout" class="wrap" hidden>
-  <div class="wohead">
-    <div><div class="small mute" id="woSub"></div><h2 id="woName"></h2></div>
-    <div><label for="woDate" class="small">Date</label><input id="woDate" type="date"></div>
-  </div>
-  <div class="exs" id="exs"></div>
-  <div class="finish"><button type="button" id="woCancel">Close without finishing</button><button type="button" class="go" id="woFinish">Save session</button></div>
-</section>
-
 <style>
 #running{padding-top:20px}
 .rungrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -160,28 +115,6 @@ header h1 span{color:#ff5a3d}
 .wkbar i{display:block;height:16px;background:var(--red);border-radius:4px;min-width:2px}
 .wkbar span:last-child{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
-<section id="running" class="wrap" hidden>
-  <div class="wohead"><div><div class="small mute">Cardio · logged in hours</div><h2>Running</h2></div><button type="button" id="runClose">Close</button></div>
-  <div class="rungrid">
-    <form class="card" id="runForm" autocomplete="off">
-      <div class="r3">
-        <div><label for="runDate">Date</label><input id="runDate" type="date"></div>
-        <div><label for="runHrs">Hours</label><input id="runHrs" inputmode="decimal" placeholder="e.g. 0.75 or 0:45"></div>
-        <div><label for="runKm">Km (optional)</label><input id="runKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="km"></div>
-      </div>
-      <p class="small mute" id="runHint" style="margin:8px 0 12px">Type hours as a decimal (0.5 = 30 min) or as h:mm.</p>
-      <button type="submit" class="go" style="width:100%">Save run</button>
-    </form>
-    <div class="card">
-      <div class="stats" id="runStats"></div>
-      <h3 style="margin-bottom:8px">Hours per week</h3>
-      <div class="wkbars" id="runWeeks"></div>
-      <h3 style="margin-bottom:4px">Recent runs</h3>
-      <ul class="hist" id="runList"></ul>
-    </div>
-  </div>
-</section>
-
 <style>
 #progress{padding-top:30px}
 .phead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
@@ -214,16 +147,6 @@ header h1 span{color:#ff5a3d}
 .ctab td:nth-child(n+2),.ctab th:nth-child(n+2){text-align:end;white-space:nowrap}
 .imp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
 </style>
-<section id="progress" class="wrap">
-  <div class="phead"><h2>Progress</h2></div>
-  <h3 style="margin-bottom:8px">Compare two sessions</h3>
-  <div class="cmp"><div class="slot" id="slotB"></div><div class="slot" id="slotA"></div></div>
-  <div id="cmpOut" style="margin:12px 0 22px"></div>
-  <h3 style="margin-bottom:8px">Every workout over time</h3>
-  <div class="ptabs" id="ptabs" role="toolbar" aria-label="Choose workout"></div>
-  <div class="card" id="pbody"></div>
-</section>
-
 <style>
 .sec{padding-top:34px}
 .main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -240,8 +163,223 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
 .pr div:last-child{font-size:14px;color:var(--mute)}
 .rng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 </style>
-<section class="wrap sec">
-  <h2>Extra Workout (Quick log)</h2>
+<style>
+.lower{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-top:18px}
+@media(min-width:900px){.lower{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+#chart{width:100%;height:190px;display:block}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.hist .d{font-weight:600}
+.hist button{min-height:36px;padding:4px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td button{min-height:36px;padding:2px 0;border:0;background:none;color:var(--red);text-decoration:underline;text-align:start}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+footer{padding:22px 0 40px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;box-shadow:0 8px 24px #0005;z-index:9;max-width:calc(100% - 24px)}
+#toast button{background:none;border-color:#555;color:#fff;min-height:36px}
+</style>
+<style>
+/* ===== iPhone look (overrides) ===== */
+:root{--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#000,#fff);--card:light-dark(#fff,#1c1c1e);--line:light-dark(#c6c6c8,#38383a);--mute:light-dark(#6c6c70,#8e8e93);--red:light-dark(#ff3b30,#ff453a);--soft:light-dark(#e9e9ee,#2c2c2e);--good:light-dark(#34c759,#30d158);--band:light-dark(#fff,#1c1c1e);--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--sfd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font:17px/1.4 var(--sf);background:var(--bg);padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big,.set b,.lchip b,.tgt b,.slot .t,.day .nm,.pr .big,.stat .big,.wk .big,.pcard .big,.target .big{font-family:var(--sfd);letter-spacing:-.01em;font-weight:700}
+h2{font-size:28px}h3{font-size:20px}
+.wrap{max-width:720px}
+.small{font-size:13px}
+/* large titles */
+.lt{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:0;padding-top:calc(14px + env(safe-area-inset-top))}
+.sh{font-size:20px;margin:22px 0 8px}
+#status{font-size:13px;color:var(--mute);margin:2px 0 14px}
+.view{animation:fade .18s ease-out}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+/* cards = iOS grouped insets */
+.card,.lastbox,.pcard,.slot,.day{background:var(--card);border:0;border-radius:14px;color:var(--ink)}
+.card{padding:16px}
+.ch{font-size:20px;margin:0 0 8px}
+/* buttons */
+button{font-family:var(--sf);font-weight:600;border:0;background:var(--soft);color:var(--ink);border-radius:12px;min-height:44px;padding:8px 16px;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+button:active{opacity:.6}
+button.go{background:var(--red);color:#fff}
+.finish{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 10px;margin:0;justify-content:stretch;z-index:2}
+.finish button{flex:1}
+/* fields */
+input,select,textarea{-webkit-appearance:none;appearance:none;background:var(--soft);border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-family:var(--sf);font-size:17px}
+input::placeholder{color:var(--mute)}
+input:focus,select:focus{outline:2px solid var(--red);outline-offset:0}
+select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=date]{display:flex;align-items:center;text-align:left}
+#xsec .row2{grid-template-columns:minmax(0,1fr)}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+label{font-size:13px;font-weight:500;color:var(--mute);text-transform:none}
+.set{grid-template-columns:24px minmax(0,1fr) 12px minmax(0,1fr) 40px;gap:8px}
+.set .x{background:none;color:var(--mute);padding:0}
+.set input{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+/* summary */
+.stats3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:var(--card);border-radius:14px;padding:12px 14px}
+.st .k{font-size:13px;font-weight:600;color:var(--red)}
+.st .big{font-size:32px;line-height:1.1;margin-top:2px}
+.st .big small{font-size:17px;color:var(--mute);font-weight:600}
+.st .s{font-size:13px;color:var(--mute)}
+.lastbox{padding:14px;margin:0}
+.lastbox h3{font-size:17px;color:var(--ink)}
+.lastbox .row>div>div:first-child{display:none}
+.lastbox div[style*="b9bec4"]{color:var(--mute)!important;font-size:15px}
+.bigimp{background:var(--red);border-radius:12px;min-height:44px;font-size:17px;margin-top:10px;width:100%}
+.lchips{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
+.lchip{background:none;border-radius:0;padding:9px 0;border-top:.5px solid var(--line);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lchip .nm{color:var(--ink);font-size:15px;flex:1 1 140px}
+.lchip b{color:var(--ink);font-size:17px}
+.lchip span.nm{flex:none;color:var(--mute)}
+.lchip .pr{color:var(--red)}
+#banner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#fff4e5,#2a1f10);color:light-dark(#8a4b00,#ffb340);border-radius:12px;padding:8px 8px 8px 12px;font-size:14px;font-weight:500;margin:0 0 12px}
+#banner[hidden]{display:none}
+#banner button{background:#ff9f0a;color:#fff;min-height:34px;padding:4px 12px;font-size:14px}
+#progress{padding-top:0}
+.cmp{gap:10px}.slot{border:0;padding:12px}.slot.full{border:0}
+.slot .k{color:var(--red)}
+.ptabs button{background:var(--soft);min-height:34px;font-size:15px}
+.ptabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lower{padding-top:8px}
+.lower .card{margin-bottom:12px}
+/* workout tab */
+.navbar{min-height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.navbar:has(#woBack[hidden]){display:none}
+.back{background:none;color:var(--red);padding:0 8px 0 0;font-weight:400;font-size:17px;display:inline-flex;align-items:center;gap:6px}
+.back svg{width:11px;height:18px}
+.weekbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;margin:12px 0 14px;background:var(--card);border-radius:14px;padding:10px 14px}
+.weekbar label{color:var(--ink);font-size:17px;font-weight:400;margin:0}
+.weekbar select{width:100%;background-color:transparent;color:var(--mute);text-align:right;text-align-last:right;padding:6px 28px 6px 0;min-height:36px;background-position:right 4px center}
+#weekNote{grid-column:1/-1;color:var(--mute);font-size:13px;border-top:.5px solid var(--line);padding-top:8px}
+#weekNote b{color:var(--red)}
+.days{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:16px}
+.day{min-height:118px;padding:12px 12px 34px;border:2px solid transparent}
+.day:hover{border-color:transparent}
+.day.on{border-color:var(--red);background:var(--card)}
+.day .nm{font-size:22px}
+.day .ls{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.day .ls b{color:var(--ink)!important}
+.day .when{left:12px;bottom:10px;font-size:13px;color:var(--mute);font-weight:500}
+.day .tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;top:10px;right:10px;background:var(--red)}
+.day .done{color:var(--good);font-size:12px;font-weight:600}
+.ring{display:none}
+#workout,#running,#xsec{padding-top:4px}
+.wohead{margin-bottom:12px}
+.wohead h2{font-size:34px;letter-spacing:-.02em}
+.exs{grid-template-columns:minmax(0,1fr);gap:12px}
+.ex{border-top:0;box-shadow:inset 4px 0 0 transparent}
+.ex.saved{box-shadow:inset 4px 0 0 var(--good)}
+.ex h3{font-size:20px}
+.meta{font-size:13px}
+.tgt{background:var(--soft)}
+#runClose{display:none}
+#xsec .main{gap:12px}
+.target{background:var(--card);color:var(--ink)}
+.target .lbl{color:var(--red)}
+.target .why{color:var(--mute)}
+.target .big{font-size:34px}
+/* settings */
+#account{padding-top:6px}
+#account .btns button{flex:1}
+.list:has(button:not([hidden])){display:grid;gap:8px}
+.list:not(:has(button:not([hidden]))){display:none}
+.list button{width:100%;text-align:left}
+#install{background:var(--red);color:#fff;text-align:center}
+.about .card{margin-top:16px;background:none;padding:0 4px;font-size:13px;color:var(--mute)}
+.about .card b{font-weight:600;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.02em}
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);padding:6px max(8px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:color-mix(in srgb,var(--card) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.tabbar button{background:none;min-height:50px;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);font-size:10px;font-weight:500;border-radius:0;position:relative}
+.tabbar button svg{width:26px;height:26px}
+.tabbar button[aria-current=page]{color:var(--red)}
+.tabbar button.dot::after{content:"";position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:#ff9f0a}
+#toast{bottom:calc(72px + env(safe-area-inset-bottom));border-radius:14px;background:light-dark(#1c1c1e,#2c2c2e);font-size:15px}
+footer{display:none}
+@media(min-width:900px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+
+<main id="v-home" class="view">
+  <div class="wrap">
+    <h1 class="lt">Summary</h1>
+    <div id="status"></div>
+    <div id="banner" hidden><span id="bannerMsg"></span><button type="button" id="bannerBtn">Connect</button></div>
+    <div class="stats3" id="homeStats"></div>
+    <h3 class="sh">Last session</h3>
+    <div class="lastbox" id="lastbox"></div>
+  </div>
+<section id="progress" class="wrap">
+  
+  <h3 style="margin-bottom:8px">Compare two sessions</h3>
+  <div class="cmp"><div class="slot" id="slotB"></div><div class="slot" id="slotA"></div></div>
+  <div id="cmpOut" style="margin:12px 0 22px"></div>
+  <h3 style="margin-bottom:8px">Every workout over time</h3>
+  <div class="ptabs" id="ptabs" role="toolbar" aria-label="Choose workout"></div>
+  <div class="card" id="pbody"></div>
+</section>
+<div class="wrap lower">
+  <div class="card">
+    <h3 id="trendH" style="margin-bottom:10px">Strength trend</h3>
+    <svg id="chart" role="img" aria-label="Heaviest weight per session"></svg>
+    <p class="small mute" style="margin:6px 0 14px">Line = heaviest weight you lifted in each session.</p>
+    <ul class="hist" id="hist"></ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:10px">All exercises</h3>
+    <table class="stack"><thead><tr><th>Exercise</th><th>Last done</th><th>Heaviest</th><th>Sessions</th></tr></thead><tbody id="board"></tbody></table>
+    <p id="boardEmpty" class="mute">Your exercises will show up here after the first save.</p>
+  </div>
+</div>
+</main>
+
+<main id="v-wo" class="view" hidden>
+  <div class="navbar wrap"><button type="button" id="woBack" class="back" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Workouts</button></div>
+  <div class="wrap" id="picker">
+    <h1 class="lt">Workout</h1>
+    <div class="weekbar">
+      <label for="week" class="small">Program week</label>
+      <select id="week"></select>
+      <span id="weekNote"></span>
+    </div>
+    <div class="days" id="days"></div>
+  </div>
+<section id="workout" class="wrap" hidden>
+  <div class="wohead">
+    <div><div class="small mute" id="woSub"></div><h2 id="woName"></h2></div>
+    <div><label for="woDate" class="small">Date</label><input id="woDate" type="date"></div>
+  </div>
+  <div class="exs" id="exs"></div>
+  <div class="finish"><button type="button" id="woCancel">Discard</button><button type="button" class="go" id="woFinish">Save session</button></div>
+</section>
+<section id="running" class="wrap" hidden>
+  <div class="wohead"><div><div class="small mute">Cardio · logged in hours</div><h2>Running</h2></div><button type="button" id="runClose">Close</button></div>
+  <div class="rungrid">
+    <form class="card" id="runForm" autocomplete="off">
+      <div class="r3">
+        <div><label for="runDate">Date</label><input id="runDate" type="date"></div>
+        <div><label for="runHrs">Hours</label><input id="runHrs" inputmode="decimal" placeholder="e.g. 0.75 or 0:45"></div>
+        <div><label for="runKm">Km (optional)</label><input id="runKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="km"></div>
+      </div>
+      <p class="small mute" id="runHint" style="margin:8px 0 12px">Type hours as a decimal (0.5 = 30 min) or as h:mm.</p>
+      <button type="submit" class="go" style="width:100%">Save run</button>
+    </form>
+    <div class="card">
+      <div class="stats" id="runStats"></div>
+      <h3 style="margin-bottom:8px">Hours per week</h3>
+      <div class="wkbars" id="runWeeks"></div>
+      <h3 style="margin-bottom:4px">Recent runs</h3>
+      <ul class="hist" id="runList"></ul>
+    </div>
+  </div>
+</section>
+<section class="wrap" id="xsec" hidden>
+  <div class="wohead"><div><div class="small mute">Exercises outside the plan</div><h2>Extra Workout</h2></div></div>
   <div class="main">
     <form class="card" id="form" autocomplete="off">
       <p class="small mute" style="margin:0 0 10px">Exercises outside your 5 workouts. Add each one, then tap Save session, just like a program workout. Picking an exercise also shows its history.</p>
@@ -282,46 +420,50 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
     </div>
   </div>
 </section>
+</main>
 
-<style>
-.lower{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-top:18px}
-@media(min-width:900px){.lower{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
-#chart{width:100%;height:190px;display:block}
-.hist{list-style:none;margin:0;padding:0}
-.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
-.hist .d{font-weight:600}
-.hist button{min-height:36px;padding:4px 10px;font-size:14px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}
-th{font-size:14px;color:var(--mute);font-weight:600}
-td button{min-height:36px;padding:2px 0;border:0;background:none;color:var(--red);text-decoration:underline;text-align:start}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<div class="wrap lower">
+<main id="v-set" class="view" hidden>
+  <div class="wrap"><h1 class="lt">Settings</h1></div>
+<section id="account" class="wrap">
   <div class="card">
-    <h3 id="trendH" style="margin-bottom:10px">Strength trend</h3>
-    <svg id="chart" role="img" aria-label="Heaviest weight per session"></svg>
-    <p class="small mute" style="margin:6px 0 14px">Line = heaviest weight you lifted in each session.</p>
-    <ul class="hist" id="hist"></ul>
+    <div id="acOut">
+      <h3 class="ch">Google Sheet</h3>
+      <p class="small mute" style="margin:0 0 12px">Every set and run is written to a spreadsheet in your Google account. The app keeps a copy on this phone, so it works offline and catches up when you're back online. Setup steps are in the README.</p>
+      <form id="acForm" autocomplete="off">
+        <label for="acUrl">Web app URL</label><input id="acUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+        <label for="acKey" style="margin-top:10px">Secret key</label><input id="acKey" type="password" placeholder="The SECRET from Code.gs" required>
+        <div class="btns" style="margin-top:12px"><button type="submit" class="go" id="acIn">Test &amp; connect</button></div>
+      </form>
+    </div>
+    <div id="acIn2" hidden>
+      <h3 class="ch">Google Sheet</h3>
+      <p style="margin:0 0 4px;overflow-wrap:anywhere">Connected to <b id="acWho"></b></p>
+      <p class="small mute" id="acStat" style="margin:0 0 12px"></p>
+      <div class="btns"><button type="button" id="acSync">Sync now</button><button type="button" id="acOutBtn">Disconnect</button></div>
+      <h3 style="margin:22px 0 6px">Clear old data</h3>
+      <p class="small mute" style="margin:0 0 8px">Deletes every gym set and run dated before the day you pick, from the app and from the Sheet. This can't be undone. To keep a copy first, open the Sheet and use File → Make a copy.</p>
+      <div class="row2"><div><label for="acCut">Delete everything before</label><input id="acCut" type="date"></div><div style="align-self:end"><button type="button" id="acDel" style="width:100%">Delete</button></div></div>
+      <p class="small" id="acDelMsg" style="margin:8px 0 0"></p>
+    </div>
+    <button type="button" id="acClose" hidden>Close</button>
   </div>
-  <div class="card">
-    <h3 style="margin-bottom:10px">All exercises</h3>
-    <table class="stack"><thead><tr><th>Exercise</th><th>Last done</th><th>Heaviest</th><th>Sessions</th></tr></thead><tbody id="board"></tbody></table>
-    <p id="boardEmpty" class="mute">Your exercises will show up here after the first save.</p>
-  </div>
-</div>
-
-<style>
-footer{padding:22px 0 40px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;box-shadow:0 8px 24px #0005;z-index:9;max-width:calc(100% - 24px)}
-#toast button{background:none;border-color:#555;color:#fff;min-height:36px}
-</style>
-<footer><div class="wrap">
-  <div class="card"><b>How your log is kept</b>
+</section>
+  <div class="wrap">
+    <div class="card list" style="margin-top:16px">
+      <button type="button" id="install" hidden>Install app</button>
+      <button type="button" id="acct" hidden>Google Sheet</button>
+    </div>
+    <div class="about"><div class="card"><b>How your log is kept</b>
     <p class="small mute" style="margin:6px 0 0">Every set and run is written to your Google Sheet as you go (one row per set). The app keeps a copy on this phone, so it works offline and sends changes when you're back online. Before you connect the Sheet, sessions are kept on this phone and uploaded when you connect.</p>
+  </div></div>
   </div>
-</div></footer>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Summary</span></button>
+  <button type="button" data-t="wo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Workout</span></button>
+  <button type="button" data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Settings</span></button>
+</nav>
 <div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
 
 <script src="sheets.js"></script>
@@ -354,9 +496,9 @@ const saveAct=saveDraft;
 function status(){
   const g=new Set(S.entries.filter(e=>e.kind!=='run').map(e=>e.wid||e.id)).size,r=S.entries.filter(e=>e.kind==='run').length;
   if(cloud()){const q=window.FB.pending?FB.pending():0;$('status').textContent=(q?`${pl(q,'change')} waiting to sync`:S.sync==='ok'?'Synced to Google Sheet':S.sync==='error'?'Sheet not reachable right now':'Saved on this phone')+` · ${pl(g,'gym session')}, ${pl(r,'run')}`;return}
-  $('status').textContent=`Not connected · ${S.entries.length?`${pl(g,'gym session')}, ${pl(r,'run')} on this phone only`:'tap Connect Google Sheet'}`;
+  $('status').textContent=`Not connected · ${S.entries.length?`${pl(g,'gym session')}, ${pl(r,'run')} on this phone only`:'connect your Sheet in Settings'}`;
 }
-function updBanner(){renderX();const show=!cloud()&&S.entries.length>0&&!S.act&&!S.xact;$('banner').hidden=!show;if(show)$('bannerMsg').textContent='Saved on this phone only. Connect your Google Sheet to back it up.'}
+function updBanner(){renderX();const show=!cloud()&&S.entries.length>0;$('banner').hidden=!show;if(show)$('bannerMsg').textContent='Saved on this phone only. Connect your Sheet in Settings.';document.querySelector('.tabbar [data-t=set]').classList.toggle('dot',!cloud())}
 function fbErr(e){S.sync='error';status();renderAcct();if(e&&e.code==='bad-key')toast('The Sheet refused the secret key: check it matches Code.gs')}
 async function put(e){S.entries=S.entries.filter(x=>x.id!==e.id).concat(e);if(cloud())FB.put(S.user.uid,e).catch(fbErr);saveDraft();render()}
 async function del(id){S.entries=S.entries.filter(x=>x.id!==id);S.pendingLocal=S.pendingLocal.filter(x=>x.id!==id);if(cloud())FB.del(S.user.uid,id).catch(fbErr);saveDraft();render()}
@@ -396,8 +538,8 @@ function init(){
   try{const d=JSON.parse(localStorage.getItem(LD));if(d){S.entries=d.entries||[];S.cfg=d.cfg||{};S.act=d.act||null;S.xact=d.xact||null}}catch{}
   autoCmp();
   render();
-  if(S.act||S.xact)toast('Unfinished session restored');
-  if(window.FB&&window.FB.ready){$('acct').hidden=false;FB.onAuth(startSync)}
+  if(S.act||S.xact){S.view=S.act?'wo':'x';tab('wo');layout();toast('Unfinished session restored')}else{let t='home';try{t=sessionStorage.getItem('liftlog.tab')||'home'}catch{}tab(t)}
+  if(window.FB&&window.FB.ready){FB.onAuth(startSync)}
 }
 
 const longD=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
@@ -512,13 +654,14 @@ function renderDays(){
     ${S.act&&S.act.wo===i?'<span class="tag">In progress</span>':recent.has(d.name)?'<span class="done">✓ done this week</span>':i===sug?'<span class="tag">Up next?</span>':''}
     <div class="nm">${esc(d.name)}</div>
     <div class="ls">${d.ex.slice(0,4).map(e=>esc(e.n.replace(/ \(.*\)/,''))).join(' · ')}${d.ex.length>4?` +${d.ex.length-4}`:''}</div>
-    <div class="when">${last[i]?'Last: '+ago(last[i]):'Not done yet'}</div></button>`).join('')+runCard();
+    <div class="when">${last[i]?'Last: '+ago(last[i]):'Not done yet'}</div></button>`).join('')+runCard()+xCard();
 }
 $('days').addEventListener('click',ev=>{
-  if(ev.target.closest('[data-run]')){S.runOpen=true;renderRun();$('days').querySelector('[data-run]').classList.add('on');$('running').scrollIntoView({behavior:'smooth'});return}
+  if(ev.target.closest('[data-x]')){S.view='x';layout();scrollTo(0,0);return}
+  if(ev.target.closest('[data-run]')){S.runOpen=true;S.view='run';renderRun();layout();scrollTo(0,0);return}
   const b=ev.target.closest('[data-wo]');if(!b)return;const i=+b.dataset.wo;
   if(!S.act||S.act.wo!==i){S.act={wid:uid(),wo:i,wk:curWeek(),date:today(),pick:{},saved:{}};saveAct()}
-  renderAll();$('workout').scrollIntoView({behavior:'smooth'});
+  S.view='wo';renderAll();scrollTo(0,0);
 });
 $('week').addEventListener('change',()=>{S.cfg={...S.cfg,prog:{week:+$('week').value,at:woCount()-(S.act&&S.entries.some(e=>e.wid===S.act.wid)?1:0)}};putCfg().catch(()=>toast('Could not save week'));renderDays();if(S.act){S.act.wk=+$('week').value;saveAct();$('exs').dataset.wid='';renderWorkout()}});
 
@@ -687,15 +830,49 @@ $('runForm').addEventListener('submit',async ev=>{
   pushSession();render();toast((before&&e.hrs>before?`Longest run yet: ${fh(e.hrs)}! `:`Run saved · ${fh(e.hrs)}. `)+(cloud()?'In your Sheet':'On this phone'));
 });
 $('runHrs').addEventListener('input',()=>{const h=parseHrs($('runHrs').value);$('runHint').textContent=h>0?`= ${Math.floor(h)} h ${Math.round((h%1)*60)} min`:'Type hours as a decimal (0.5 = 30 min) or as h:mm.'});
-$('runClose').onclick=()=>{S.runOpen=false;renderRun();renderDays();scrollTo({top:0,behavior:'smooth'})};
+$('runClose').onclick=goBack;
 $('runList').addEventListener('click',async ev=>{
   const id=ev.target.closest('[data-del]')?.dataset.del;if(!id)return;
   const e=S.entries.find(x=>x.id===id);if(!e)return;
   try{await del(id);S.undo=e;toast(`Deleted run on ${fmtD(e.date)}`,true);renderRun();renderDays()}catch{toast('Delete failed')}
 });
 
+
+/* ---------- iPhone layout: tabs, pushed views, summary ---------- */
+function tab(t){
+  for(const v of ['home','wo','set'])$('v-'+v).hidden=v!==t;
+  document.querySelectorAll('.tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
+  if(t==='set')renderAcct();
+  scrollTo(0,0);try{sessionStorage.setItem('liftlog.tab',t)}catch{}
+}
+document.querySelector('.tabbar').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;
+  if(b.dataset.t==='wo'&&!$('v-wo').hidden&&S.view)return goBack();tab(b.dataset.t)});
+function layout(){
+  let v=S.view||null;if(v==='wo'&&!S.act)v=null;if(v==='run'&&!S.runOpen)v=null;
+  $('picker').hidden=!!v;$('woBack').hidden=!v;
+  $('workout').hidden=v!=='wo';$('running').hidden=v!=='run';$('xsec').hidden=v!=='x';
+}
+function goBack(){S.view=null;S.runOpen=false;renderRun();renderDays();layout();scrollTo(0,0)}
+$('woBack').onclick=goBack;
+function xCard(){
+  const n=S.xact?S.entries.filter(e=>e.wid===S.xact.wid).length:0;
+  return `<button type="button" class="day" data-x="1">${S.xact?'<span class="tag">In progress</span>':''}
+    <div class="nm">Extra Workout</div><div class="ls">Anything outside the plan</div>
+    <div class="when">${S.xact?n+' added':'Quick log'}</div></button>`;
+}
+function renderHome(){
+  const p=S.cfg.prog||{week:1,at:0},wk=curWeek(),done=((woCount()-p.at)%5+5)%5;
+  const hrs=runs().filter(e=>monday(e.date)===monday(today())).reduce((a,e)=>a+e.hrs,0);
+  const prs=S.entries.filter(e=>e.kind!=='run'&&e.date>=monday(today())&&wasPR(e)).length;
+  $('homeStats').innerHTML=`
+    <div class="st"><div class="k">This week</div><div class="big">${done}<small>/5</small></div><div class="s">workouts</div></div>
+    <div class="st"><div class="k">Program</div><div class="big">Wk ${wk}</div><div class="s">${esc(weekLabel(wk))}</div></div>
+    <div class="st"><div class="k">PRs</div><div class="big">${prs}</div><div class="s">this week</div></div>
+    <div class="st"><div class="k">Running</div><div class="big">${(Math.round(hrs*10)/10)}<small> h</small></div><div class="s">this week</div></div>`;
+}
+
 /* ---------- render ---------- */
-function renderAll(){renderDays();renderRun();renderProgress();renderLast();renderCompare();renderWorkout();renderBoard();renderEx()}
+function renderAll(){renderDays();renderRun();renderProgress();renderLast();renderCompare();renderWorkout();renderBoard();renderEx();renderHome();layout()}
 function render(){
   status();updBanner();labels();
   $('exlist').innerHTML=[...new Set([...allEx(),...ALLPLAN])].map(x=>`<option value="${esc(x)}">`).join('');
@@ -730,7 +907,7 @@ function renderBoard(){
   $('boardEmpty').style.display=ex.length?'none':'';
   $('board').innerHTML=ex.map(({x,last,p})=>`<tr><td><button type="button" data-ex="${esc(x)}">${esc(x)}</button></td><td>${esc(fmtD(last))}</td><td>${p.heavy?esc(p.heavy.w+' kg × '+p.heavy.r):'–'}</td><td>${esc(sessions(x).length)}</td></tr>`).join('');
 }
-$('board').addEventListener('click',ev=>{const x=ev.target.closest('[data-ex]')?.dataset.ex;if(!x)return;$('ex').value=x;fillSets($('sets'),target(x).sets);renderEx();$('form').scrollIntoView({behavior:'smooth'})});
+$('board').addEventListener('click',ev=>{const x=ev.target.closest('[data-ex]')?.dataset.ex;if(!x)return;$('ex').value=x;fillSets($('sets'),target(x).sets);renderEx();$('trendH').scrollIntoView({behavior:'smooth',block:'start'})});
 
 function drawChart(list){
   const svg=$('chart');const W=svg.clientWidth||600,H=190,P={l:40,r:12,t:14,b:26};
@@ -754,7 +931,7 @@ let deferred=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();deferred=ev;$('install').hidden=false});
-if(ios&&!standalone)$('install').hidden=false;
+if(ios&&!standalone)$('install').hidden=false;if(standalone)$('install').hidden=true;
 $('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('install').hidden=true}else toast('In Safari: tap Share, then “Add to Home Screen”')};
 addEventListener('appinstalled',()=>{$('install').hidden=true;toast('Lift log installed')});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -767,23 +944,23 @@ function renderX(){
 $('xlist').addEventListener('click',async ev=>{const id=ev.target.closest('[data-xdel]')?.dataset.xdel;if(id){await del(id)}});
 $('xSave').onclick=()=>{
   const x=S.xact;if(!x)return;if(!S.entries.some(e=>e.wid===x.wid))return toast('Add at least one exercise first');
-  S.xact=null;pushSession();saveDraft();render();toast(cloud()?'Extra Workout saved to your Sheet':'Extra Workout saved on this phone');
+  S.xact=null;S.view=null;pushSession();saveDraft();render();toast(cloud()?'Extra Workout saved to your Sheet':'Extra Workout saved on this phone');
 };
-$('xCancel').onclick=async()=>{const x=S.xact;if(!x)return;const ids=S.entries.filter(e=>e.wid===x.wid).map(e=>e.id);S.entries=S.entries.filter(e=>e.wid!==x.wid);if(cloud()&&ids.length)FB.delMany(S.user.uid,ids).catch(fbErr);S.xact=null;saveDraft();render();toast('Extra session discarded')};
+$('xCancel').onclick=async()=>{const x=S.xact;if(!x)return;const ids=S.entries.filter(e=>e.wid===x.wid).map(e=>e.id);S.entries=S.entries.filter(e=>e.wid!==x.wid);if(cloud()&&ids.length)FB.delMany(S.user.uid,ids).catch(fbErr);S.xact=null;S.view=null;saveDraft();render();toast('Extra session discarded')};
 /* ---------- account ---------- */
 $('bannerBtn').onclick=()=>$('acct').click();
 function labels(){if(window.FB&&window.FB.ready)$('acct').textContent=S.user?'Google Sheet':'Connect Google Sheet'}
 function renderAcct(){const u=S.user;$('acOut').hidden=!!u;$('acIn2').hidden=!u;if(u){$('acWho').textContent=(u.email||'').replace(/^https:\/\/script\.google\.com\/macros\/s\/(.{6}).*(.{6})\/exec$/,'Apps Script …$1…$2');const q=FB.pending();$('acStat').textContent=q?`${pl(q,'change')} waiting to be sent: they go as soon as the Sheet can be reached`:S.sync==='ok'?`Everything is in your Sheet · ${pl(S.entries.length,'entry')}`:'Checking the Sheet…'}}
 const sheetMsg=e=>e&&e.message==='bad url'?'That is not an Apps Script web app URL (it starts with https://script.google.com/)':e&&e.message==='no key'?'Enter the secret key from Code.gs':e&&e.code==='bad-key'?'Wrong secret key: it must match SECRET in Code.gs':'Could not reach the Sheet: check the URL, that it is deployed with access "Anyone", and your internet';
-$('acct').onclick=()=>{$('account').hidden=!$('account').hidden;renderAcct();if(!$('account').hidden)$('account').scrollIntoView({behavior:'smooth'})};
+$('acct').onclick=()=>{tab('set');renderAcct()};
 $('acClose').onclick=()=>{$('account').hidden=true};
 $('acForm').addEventListener('submit',async ev=>{ev.preventDefault();$('acIn').disabled=true;$('acIn').textContent='Testing…';
-  try{await FB.connect($('acUrl').value,$('acKey').value);$('acKey').value='';$('account').hidden=true;toast('Connected: your log now goes to your Google Sheet')}catch(e){toast(sheetMsg(e))}
+  try{await FB.connect($('acUrl').value,$('acKey').value);$('acKey').value='';renderAcct();toast('Connected: your log now goes to your Google Sheet')}catch(e){toast(sheetMsg(e))}
   finally{$('acIn').disabled=false;$('acIn').textContent='Test & connect'}});
 $('acSync').onclick=async()=>{await FB.refresh();renderAcct();toast(FB.pending()?'Still offline: changes will be sent later':'Synced')};
 let outArm=false;
 $('acOutBtn').onclick=async()=>{const q=FB.pending();if(q&&!outArm){outArm=true;$('acOutBtn').textContent=`${pl(q,'change')} not sent yet: tap again to disconnect anyway`;return}
-  outArm=false;$('acOutBtn').textContent='Disconnect';await FB.signOut();$('account').hidden=true;toast('Disconnected from the Sheet. Your data stays in the spreadsheet.')};
+  outArm=false;$('acOutBtn').textContent='Disconnect';await FB.signOut();renderAcct();toast('Disconnected from the Sheet. Your data stays in the spreadsheet.')};
 let delArm=null;
 $('acDel').onclick=()=>{
   const cut=$('acCut').value;if(!cut||!cloud())return toast('Pick a date first');
