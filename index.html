@@ -610,6 +610,7 @@ function init(){
   try{const d=JSON.parse(localStorage.getItem(LD));if(d){S.entries=d.entries||[];S.cfg=d.cfg||{};S.acts=d.acts||(d.act?{[d.act.wo]:d.act}:{});for(const k of Object.keys(S.acts))if(!hasSaved(S.acts[k]))delete S.acts[k];S.act=null;S.xact=d.xact||null}}catch{}
   autoCmp();
   render();
+  housekeeping(true);
   const openActs=Object.values(S.acts).sort((a,b)=>(b.at||0)-(a.at||0));if(openActs.length||S.xact){if(openActs.length){S.act=openActs[0];S.view='wo'}else S.view='x';tab('wo');renderAll();toast(openActs.length+(S.xact?1:0)>1?'You have unfinished sessions (blue)':'Unfinished session restored')}else{let t='home';try{t=sessionStorage.getItem('liftlog.tab')||'home'}catch{}tab(t)}
   if(window.FB&&window.FB.ready){FB.onAuth(startSync)}
 }
@@ -718,10 +719,10 @@ document.addEventListener('click',ev=>{const x=ev.target.closest('.set .x');if(x
 function renderDays(){
   const wk=curWeek();
   $('week').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===wk?' selected':''}>Week ${i+1} · ${weekLabel(i+1)}</option>`).join('');
-  const p=S.cfg.prog||{week:1,at:0};const doneThisWeek=(woCount()-p.at)%5;
+  const doneThisWeek=doneWk();
   $('weekNote').innerHTML=`<b>${doneThisWeek}/5</b> done this week`;
   const last=PLAN.map((d,i)=>{const e=S.entries.filter(x=>x.wo===d.name).sort((a,b)=>a.date<b.date?1:-1)[0];return e?e.date:null});
-  const openW=openWids();const recent=new Set(S.entries.filter(e=>e.wid&&e.wk===wk&&!openW.has(e.wid)).map(e=>e.wo));
+  const openW=openWids(),thisMon=monday(today());const recent=new Set(S.entries.filter(e=>e.wid&&e.wo!==XW&&monday(e.date)===thisMon&&!openW.has(e.wid)).map(e=>e.wo));
   let sug=PLAN.findIndex((d,i)=>!recent.has(d.name));
   const stOf=i=>hasSaved(S.acts[i])?'prog':recent.has(PLAN[i].name)?'done':'todo';
   $('days').innerHTML=PLAN.map((d,i)=>{const st=stOf(i);return `<button type="button" class="day st-${st}" data-wo="${i}" aria-label="${esc(d.name)}: ${STL[st]}">
@@ -734,7 +735,7 @@ $('days').addEventListener('click',ev=>{
   if(ev.target.closest('[data-x]')){S.view='x';layout();scrollTo(0,0);return}
   if(ev.target.closest('[data-run]')){S.runOpen=true;S.view='run';renderRun();layout();scrollTo(0,0);return}
   const b=ev.target.closest('[data-wo]');if(!b)return;const i=+b.dataset.wo;
-  for(const k of Object.keys(S.acts))if(+k!==i&&!hasSaved(S.acts[k]))delete S.acts[k];S.act=S.acts[i]||(S.acts[i]={wid:uid(),wo:i,wk:curWeek(),date:today(),pick:{},saved:{}});S.act.at=Date.now();saveAct();$('woCancel').textContent='Discard';disArm=false;
+  for(const k of Object.keys(S.acts))if(+k!==i&&!hasSaved(S.acts[k]))delete S.acts[k];S.act=S.acts[i]||(S.acts[i]={wid:uid(),wo:i,wk:curWeek(),date:today(),started:Date.now(),pick:{},saved:{}});S.act.at=Date.now();saveAct();$('woCancel').textContent='Discard';disArm=false;
   S.view='wo';renderAll();scrollTo(0,0);
 });
 $('week').addEventListener('change',()=>{S.cfg={...S.cfg,prog:{week:+$('week').value,at:woCount()}};putCfg().catch(()=>toast('Could not save week'));renderDays();if(S.act){S.act.wk=+$('week').value;saveAct();$('exs').dataset.wid='';renderWorkout()}});
@@ -863,7 +864,7 @@ $('form').addEventListener('submit',async ev=>{
   const raw=$('ex').value.trim();if(!raw)return toast('Pick an exercise');
   const ex=canon(raw),sets=readSets($('sets'));if(!sets.length)return toast('Add at least one set with reps');
   const before=prs(sessions(ex));
-  if(!S.xact)S.xact={wid:uid(),wo:'extra',wk:curWeek(),date:$('date').value||today()};
+  if(!S.xact)S.xact={wid:uid(),wo:'extra',wk:curWeek(),date:$('date').value||today(),started:Date.now()};
   S.xact.date=$('date').value||S.xact.date;
   const e={id:uid(),ex,date:S.xact.date,ts:Date.now(),sets,wo:XW,wid:S.xact.wid,wk:S.xact.wk};
   await put(e);
@@ -945,7 +946,7 @@ function xCard(){
     <div class="when">${S.xact?n+' added':'Quick log'}</div></button>`;
 }
 function renderHome(){
-  const p=S.cfg.prog||{week:1,at:0},wk=curWeek(),done=((woCount()-p.at)%5+5)%5;
+  const wk=curWeek(),done=doneWk();
   const hrs=runs().filter(e=>monday(e.date)===monday(today())).reduce((a,e)=>a+e.hrs,0);
   const prs=S.entries.filter(e=>e.kind!=='run'&&e.date>=monday(today())&&wasPR(e)).length;
   $('homeStats').innerHTML=`
@@ -954,6 +955,34 @@ function renderHome(){
     <div class="st"><div class="k">PRs</div><div class="big">${prs}</div><div class="s">this week</div></div>
     <div class="st"><div class="k">Running</div><div class="big">${(Math.round(hrs*10)/10)}<small> h</small></div><div class="s">this week</div></div>`;
 }
+
+
+/* ---------- daily carry-over + weekly reset ---------- */
+// Finished workouts (Save session) this calendar week, Monday–Sunday.
+function doneWk(){const o=openWids(),m=monday(today());return new Set(S.entries.filter(e=>e.wid&&e.wo!==XW&&!o.has(e.wid)&&monday(e.date)===m).map(e=>e.wid)).size}
+// After Sunday 11:59 pm: sessions started last week are closed. Their exercises are already in the Sheet, so nothing is lost.
+function housekeeping(silent){
+  const m=monday(today());let n=0;
+  const startedDay=a=>{const t=a.started||a.at;if(!t)return a.date||today();const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  for(const [k,a] of Object.entries(S.acts))if(startedDay(a)<m){delete S.acts[k];if(S.act===a){S.act=null;if(S.view==='wo')S.view=null}n++}
+  if(S.xact&&startedDay(S.xact)<m){S.xact=null;if(S.view==='x')S.view=null;n++}
+  if(!n)return false;
+  saveDraft();if(!silent)render();
+  setTimeout(()=>toast(`New week: ${pl(n,'unfinished session')} from last week saved and closed`),silent?900:0);return true;
+}
+// At 11:50 pm, if the app is open: save every exercise you've typed reps into but not saved yet.
+function nightSave(){
+  if(!S.act||$('workout').hidden)return 0;let n=0;
+  for(const card of $('exs').children){if(card.classList.contains('saved'))continue;if(readSets(card.querySelector('.sets')).length){card.querySelector('.save').click();n++}}
+  if(n)toast(`11:50 pm: ${pl(n,'exercise')} auto-saved to your Sheet. Continue tomorrow.`);return n;
+}
+function clockTick(){
+  const d=new Date(),key='liftlog.night',tag=today();
+  housekeeping(false);
+  if(d.getHours()===23&&d.getMinutes()>=50){let last='';try{last=localStorage.getItem(key)||''}catch{}if(last!==tag){nightSave();try{localStorage.setItem(key,tag)}catch{}}}
+}
+setInterval(clockTick,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')clockTick()});
 
 /* ---------- render ---------- */
 function renderAll(){renderDays();renderRun();renderProgress();renderLast();renderCompare();renderWorkout();renderBoard();renderEx();renderHome();layout()}
