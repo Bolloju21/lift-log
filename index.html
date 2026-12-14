@@ -554,14 +554,16 @@ for(const d of PLAN)for(const e of d.ex){const m=/(\d+)-(\d+)/.exec(e.reps||'');
 const ALLPLAN=[...new Set(PLAN.flatMap(d=>d.ex.flatMap(e=>[e.n,...e.subs])))];
 const pl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
 const LD='liftlog.draft';
-const S={entries:[],cfg:{},undo:null,act:null,dirty:false,loaded:null};
+const S={entries:[],cfg:{},undo:null,act:null,acts:{},dirty:false,loaded:null};
 
 /* ---------- storage: Google Sheet when connected, otherwise on this phone ---------- */
 S.user=null;S.sync='';S.pendingLocal=[];
 const cloud=()=>!!(window.FB&&window.FB.ready&&S.user);
 function saveDraft(){try{
-  if(cloud()){(S.act||S.xact)?localStorage.setItem(LD,JSON.stringify({act:S.act,xact:S.xact})):localStorage.removeItem(LD);return}
-  (S.entries.length||S.act||S.xact||Object.keys(S.cfg).length)?localStorage.setItem(LD,JSON.stringify({entries:S.entries,cfg:S.cfg,act:S.act,xact:S.xact})):localStorage.removeItem(LD)}catch{}}
+  if(cloud()){(Object.keys(S.acts).length||S.xact)?localStorage.setItem(LD,JSON.stringify({acts:S.acts,xact:S.xact})):localStorage.removeItem(LD);return}
+  (S.entries.length||Object.keys(S.acts).length||S.xact||Object.keys(S.cfg).length)?localStorage.setItem(LD,JSON.stringify({entries:S.entries,cfg:S.cfg,acts:S.acts,xact:S.xact})):localStorage.removeItem(LD)}catch{}}
+const openWids=()=>new Set([...Object.values(S.acts).map(a=>a.wid),S.xact&&S.xact.wid].filter(Boolean));
+const hasSaved=a=>!!a&&Object.keys(a.saved||{}).length>0;
 const saveAct=saveDraft;
 function status(){
   const g=new Set(S.entries.filter(e=>e.kind!=='run').map(e=>e.wid||e.id)).size,r=S.entries.filter(e=>e.kind==='run').length;
@@ -596,7 +598,7 @@ function startSync(u){
   saveDraft();renderAcct();render();
 }
 function allSessions(){
-  const skip=new Set([S.act&&S.act.wid,S.xact&&S.xact.wid].filter(Boolean));const m={};
+  const skip=openWids();const m={};
   for(const e of S.entries){const k=e.wid||e.id;if(skip.has(k))continue;(m[k]=m[k]||[]).push(e)}
   return Object.values(m).map(l=>sessionOf(l,null,'')).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.list[0].ts||0)-(b.list[0].ts||0));
 }
@@ -605,10 +607,10 @@ function autoCmp(){const all=allSessions();if(!all.length){S.cmp={a:null,b:null}
 function init(){
   regRanges();
   try{if(!localStorage.getItem(LD)){const o=JSON.parse(localStorage.getItem('liftlog.v1')||'null');if(o&&Array.isArray(o.entries)&&o.entries.length){localStorage.setItem(LD,JSON.stringify({entries:o.entries.filter(e=>e&&e.id&&e.date&&(e.kind==='run'?e.hrs>0:Array.isArray(e.sets))),cfg:{},act:null,xact:null}));localStorage.setItem('liftlog.v1.migrated',localStorage.getItem('liftlog.v1'));localStorage.removeItem('liftlog.v1')}}}catch{}
-  try{const d=JSON.parse(localStorage.getItem(LD));if(d){S.entries=d.entries||[];S.cfg=d.cfg||{};S.act=d.act||null;S.xact=d.xact||null}}catch{}
+  try{const d=JSON.parse(localStorage.getItem(LD));if(d){S.entries=d.entries||[];S.cfg=d.cfg||{};S.acts=d.acts||(d.act?{[d.act.wo]:d.act}:{});for(const k of Object.keys(S.acts))if(!hasSaved(S.acts[k]))delete S.acts[k];S.act=null;S.xact=d.xact||null}}catch{}
   autoCmp();
   render();
-  if(S.act||S.xact){S.view=S.act?'wo':'x';tab('wo');layout();toast('Unfinished session restored')}else{let t='home';try{t=sessionStorage.getItem('liftlog.tab')||'home'}catch{}tab(t)}
+  const openActs=Object.values(S.acts).sort((a,b)=>(b.at||0)-(a.at||0));if(openActs.length||S.xact){if(openActs.length){S.act=openActs[0];S.view='wo'}else S.view='x';tab('wo');renderAll();toast(openActs.length+(S.xact?1:0)>1?'You have unfinished sessions (blue)':'Unfinished session restored')}else{let t='home';try{t=sessionStorage.getItem('liftlog.tab')||'home'}catch{}tab(t)}
   if(window.FB&&window.FB.ready){FB.onAuth(startSync)}
 }
 
@@ -695,7 +697,7 @@ function target(ex,excludeWid){
 
 /* program week */
 const XW='Extra Workout';
-const woCount=()=>new Set(S.entries.filter(e=>e.wid&&e.wo!==XW).map(e=>e.wid)).size;
+const woCount=()=>{const o=openWids();return new Set(S.entries.filter(e=>e.wid&&e.wo!==XW&&!o.has(e.wid)).map(e=>e.wid)).size};
 function curWeek(){const p=S.cfg.prog||{week:1,at:0};return Math.min(12,Math.max(1,p.week+Math.floor((woCount()-p.at)/5)))}
 const easyWeek=w=>w===1||w===7;
 const weekLabel=w=>w===1?'Intro week':w===7?'Deload week':w<7?'Block 1':'Block 2';
@@ -719,9 +721,9 @@ function renderDays(){
   const p=S.cfg.prog||{week:1,at:0};const doneThisWeek=(woCount()-p.at)%5;
   $('weekNote').innerHTML=`<b>${doneThisWeek}/5</b> done this week`;
   const last=PLAN.map((d,i)=>{const e=S.entries.filter(x=>x.wo===d.name).sort((a,b)=>a.date<b.date?1:-1)[0];return e?e.date:null});
-  const recent=new Set(S.entries.filter(e=>e.wid&&e.wk===wk).map(e=>e.wo));
+  const openW=openWids();const recent=new Set(S.entries.filter(e=>e.wid&&e.wk===wk&&!openW.has(e.wid)).map(e=>e.wo));
   let sug=PLAN.findIndex((d,i)=>!recent.has(d.name));
-  const stOf=i=>S.act&&S.act.wo===i&&Object.keys(S.act.saved||{}).length?'prog':recent.has(PLAN[i].name)?'done':'todo';
+  const stOf=i=>hasSaved(S.acts[i])?'prog':recent.has(PLAN[i].name)?'done':'todo';
   $('days').innerHTML=PLAN.map((d,i)=>{const st=stOf(i);return `<button type="button" class="day st-${st}" data-wo="${i}" aria-label="${esc(d.name)}: ${STL[st]}">
     ${stBadge(st)}
     <div class="nm">${esc(d.name)}</div>
@@ -732,10 +734,10 @@ $('days').addEventListener('click',ev=>{
   if(ev.target.closest('[data-x]')){S.view='x';layout();scrollTo(0,0);return}
   if(ev.target.closest('[data-run]')){S.runOpen=true;S.view='run';renderRun();layout();scrollTo(0,0);return}
   const b=ev.target.closest('[data-wo]');if(!b)return;const i=+b.dataset.wo;
-  if(!S.act||S.act.wo!==i){S.act={wid:uid(),wo:i,wk:curWeek(),date:today(),pick:{},saved:{}};saveAct()}
+  for(const k of Object.keys(S.acts))if(+k!==i&&!hasSaved(S.acts[k]))delete S.acts[k];S.act=S.acts[i]||(S.acts[i]={wid:uid(),wo:i,wk:curWeek(),date:today(),pick:{},saved:{}});S.act.at=Date.now();saveAct();$('woCancel').textContent='Discard';disArm=false;
   S.view='wo';renderAll();scrollTo(0,0);
 });
-$('week').addEventListener('change',()=>{S.cfg={...S.cfg,prog:{week:+$('week').value,at:woCount()-(S.act&&S.entries.some(e=>e.wid===S.act.wid)?1:0)}};putCfg().catch(()=>toast('Could not save week'));renderDays();if(S.act){S.act.wk=+$('week').value;saveAct();$('exs').dataset.wid='';renderWorkout()}});
+$('week').addEventListener('change',()=>{S.cfg={...S.cfg,prog:{week:+$('week').value,at:woCount()}};putCfg().catch(()=>toast('Could not save week'));renderDays();if(S.act){S.act.wk=+$('week').value;saveAct();$('exs').dataset.wid='';renderWorkout()}});
 
 /* ---------- active workout ---------- */
 /* custom alternatives: kept in this browser, added when a session is saved */
@@ -828,10 +830,15 @@ $('woFinish').onclick=()=>{
   const act=S.act;if(!act)return;const d=PLAN[act.wo];
   if(!S.entries.some(e=>e.wid===act.wid)){toast('Save at least one exercise first');return}
   const o=storedAlts();for(const [ei,list] of Object.entries(act.tmp||{})){const k=slotKey(d,+ei);o[k]=[...new Set([...(o[k]||[]),...list])]}writeAlts(o);
-  S.act=null;pushSession();saveDraft();render();scrollTo({top:0,behavior:'smooth'});
+  delete S.acts[act.wo];S.act=null;S.view=null;pushSession();saveDraft();render();scrollTo({top:0,behavior:'smooth'});
   toast(cloud()?`${d.name} saved to your Sheet`:`${d.name} saved on this phone: connect your Sheet to back it up`);
 };
-$('woCancel').onclick=()=>{S.act=null;saveAct();renderAll();scrollTo({top:0,behavior:'smooth'})};
+let disArm=false;
+$('woCancel').onclick=()=>{const a=S.act;if(!a)return;const ids=S.entries.filter(e=>e.wid===a.wid).map(e=>e.id);
+  if(ids.length&&!disArm){disArm=true;$('woCancel').textContent=`Tap again to delete ${pl(ids.length,'exercise')}`;return}
+  disArm=false;$('woCancel').textContent='Discard';
+  S.entries=S.entries.filter(e=>e.wid!==a.wid);if(cloud()&&ids.length)FB.delMany(S.user.uid,ids).catch(fbErr);
+  delete S.acts[a.wo];S.act=null;S.view=null;saveDraft();render();scrollTo(0,0);toast(ids.length?`${PLAN[a.wo].name} session discarded`:'Closed')};
 
 function prMsg(before,e){
   if(!before.heavy)return '';const after=prs([e]),wins=[];
